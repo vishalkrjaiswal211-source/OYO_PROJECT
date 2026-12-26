@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book {{ room.room_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <header class="h-[75px] flex justify-between items-center bg-white border-b border-gray-200 w-full px-4 md:px-8 sticky top-0 z-50">
+        <a href="{% url 'home' %}">
+            <img src="{% static 'olp.png' %}" alt="OYO logo" class="h-14 w-14 object-contain">
+        </a>
+        <nav class="flex items-center gap-6 text-sm">
+            <a href="{% url 'home' %}" class="hover:text-red-600">Home</a>
+            <a href="{% url 'hotels_detail' hotel.id %}" class="hover:text-red-600">Hotel</a>
+        </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Book your stay</h1>
+                <p class="text-gray-500 mb-6">Complete your reservation for <strong>{{ room.room_name }}</strong> at {{ hotel.name }}</p>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="mb-4 rounded-lg border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-700{% else %}bg-green-50 border-green-200 text-green-700{% endif %} px-4 py-3 text-sm">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" class="space-y-5">
+                    {% csrf_token %}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Check-in</label>
+                            <input type="date" name="checkin" min="{{ min_date }}" value="{{ checkin|default:'' }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Check-out</label>
+                            <input type="date" name="checkout" min="{{ min_date }}" value="{{ checkout|default:'' }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Guests</label>
+                        <input type="number" name="guest_count" min="1" max="{{ room.capacity }}" value="{{ guest_count|default:1 }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-red-500">
+                    </div>
+
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-lg transition">
+                        Confirm Booking
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 h-fit">
+                <div class="overflow-hidden rounded-lg mb-4">
+                    {% if room.image %}
+                        <img src="{{ room.image.url }}" alt="{{ room.room_name }}" class="w-full h-52 object-cover">
+                    {% else %}
+                        <div class="w-full h-52 bg-gray-200 flex items-center justify-center text-gray-400">No Room Image</div>
+                    {% endif %}
+                </div>
+
+                <h2 class="text-xl font-bold text-gray-900 mb-1">{{ room.room_name }}</h2>
+                <p class="text-sm text-gray-500 mb-4">{{ hotel.name }} · {{ hotel.location_name }}</p>
+
+                <div class="space-y-3 text-sm text-gray-700">
+                    <div class="flex justify-between">
+                        <span>Price</span>
+                        <span class="font-semibold">₹{{ room.price }}/night</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Capacity</span>
+                        <span class="font-semibold">{{ room.capacity }} Guests</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Room Size</span>
+                        <span class="font-semibold">{{ room.room_size }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

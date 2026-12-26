@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ hotel.name }} — OYO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header / Navbar -->
+    <header class="h-[75px] flex justify-between items-center bg-white border-b border-gray-200 w-full px-4 md:px-8 sticky top-0 z-50">
+        <a href="{% url 'home' %}">
+            <img src="{% static 'olp.png' %}" alt="OYO logo" class="h-14 w-14 object-contain">
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7 text-sm text-gray-700 font-serif">
+            <a href="{% url 'home' %}" class="hover:text-red-600">Home</a>
+            <a href="{% url 'hotels_list' %}" class="hover:text-red-600">Hotels</a>
+            <a href="#" class="hover:text-red-600">Offers</a>
+            <a href="#" class="hover:text-red-600">My Booking</a>
+            
+            {% if user.is_authenticated %}
+                <span class="font-semibold text-gray-900">Hi, {{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="px-5 py-3 rounded-full bg-gray-200 text-gray-800 hover:bg-gray-300">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="px-5 py-3 rounded-full bg-red-600 text-white hover:bg-red-500">Login/Register</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Hotel Header Info -->
+        <div class="mb-6 flex flex-col md:flex-row justify-between md:items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">{{ hotel.name }}</h1>
+                <p class="text-gray-500 text-sm mt-1">📍 {{ hotel.location_name }}, {{ hotel.city.name }} — {{ hotel.address }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="bg-green-600 text-white font-bold px-3 py-1 rounded-lg text-sm flex items-center gap-1">
+                    ★ {{ hotel.rating }}
+                </span>
+                <span class="text-sm text-gray-500">({{ reviews.count }} Customer Reviews)</span>
+            </div>
+        </div>
+
+        <!-- Hotel Banner Image Gallery -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="md:col-span-2 h-[350px] rounded-xl overflow-hidden shadow-sm">
+                {% if hotel.image %}
+                    <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}" class="w-full h-full object-cover">
+                {% else %}
+                    <div class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400">No Main Image Available</div>
+                {% endif %}
+            </div>
+            <div class="hidden md:flex flex-col gap-4 h-[350px]">
+                <div class="h-1/2 bg-gray-200 rounded-xl overflow-hidden">
+                    <img src="{% static 'flag.jpeg' %}" alt="Hotel view" class="w-full h-full object-cover">
+                </div>
+                <div class="h-1/2 bg-gray-200 rounded-xl overflow-hidden flex items-center justify-center text-gray-500 font-semibold">
+                    + More Photos
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Left Side: Details, Amenities, Rooms & Reviews -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Description -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-bold mb-3">About this Hotel</h2>
+                    <p class="text-gray-600 text-sm leading-relaxed">{{ hotel.description }}</p>
+                </div>
+
+                <!-- Amenities / Facilities -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-bold mb-4">Amenities</h2>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {% for facility in hotel.facilities.all %}
+                            <div class="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <span class="text-green-600 font-bold">✓</span> {{ facility.name }}
+                            </div>
+                        {% empty %}
+                            <p class="text-gray-400 text-sm">Basic Amenities Included.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Available Rooms Section -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-bold mb-4">Select Your Room</h2>
+                    <div class="space-y-4">
+                        {% for room in rooms %}
+                        <div class="border border-gray-200 rounded-lg p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-red-300 transition">
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-800">{{ room.room_name }}</h3>
+                                <div class="flex gap-4 text-xs text-gray-500 mt-1">
+                                    <span>👥 Capacity: {{ room.capacity }} Guest(s)</span>
+                                    <span>📏 Size: {{ room.room_size }}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
+                                <div>
+                                    <span class="text-xl font-bold text-gray-900">₹{{ room.price }}</span>
+                                    <span class="text-xs text-gray-500 block">/night</span>
+                                </div>
+                                <a href="{% url 'room_detail' room.id %}" class="bg-red-600 hover:bg-red-500 text-white font-semibold text-sm px-5 py-2.5 rounded-lg transition">
+                                    Book Room
+                                </a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-500 text-sm">No specific rooms listed right now. Please contact hotel directly.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h2 class="text-xl font-bold mb-4">Customer Reviews</h2>
+                    <div class="space-y-4">
+                        {% for review in reviews %}
+                        <div class="border-b border-gray-100 pb-4">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-gray-800 text-sm">{{ review.user.username }}</span>
+                                <span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded">★ {{ review.rating }}</span>
+                            </div>
+                            <p class="text-gray-600 text-sm">{{ review.comments }}</p>
+                            <span class="text-xs text-gray-400 mt-1 block">{{ review.created_at|date:"d M Y" }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-400 text-sm">No reviews yet for this hotel.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Side: Price Card & Direct Booking Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-md sticky top-24">
+                    <div class="flex justify-between items-baseline mb-4">
+                        <div>
+                            <span class="text-3xl font-bold text-gray-900">₹{{ hotel.price_per_night }}</span>
+                            <span class="text-gray-500 text-sm">/night</span>
+                        </div>
+                        <span class="text-xs text-green-600 font-semibold">Inclusive of all taxes</span>
+                    </div>
+
+                    <div class="space-y-3 mb-6">
+                        <div class="border rounded-lg p-3 text-sm">
+                            <label class="block text-xs font-semibold text-gray-500">DATES</label>
+                            <span class="font-medium text-gray-800">Select dates during booking</span>
+                        </div>
+                    </div>
+
+                    <a href="{% if rooms %}{% url 'room_detail' rooms.0.id %}{% else %}#{% endif %}" class="block text-center w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-lg transition shadow-sm">
+                        Select Room & Book
+                    </a>
+
+                    <div class="mt-4 text-xs text-gray-500 space-y-1">
+                        <p>✔ Free Cancellation before 24 Hours</p>
+                        <p>✔ Pay at Hotel available</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>
